@@ -97,6 +97,13 @@ button { cursor: pointer; }
 .category-chevron { color:#0f766e; font-size:18px; line-height:1; }
 .category-children { display:grid; gap:5px; margin-left:12px; padding-left:10px; border-left:2px solid #dbeafe; }
 .category-child { font-size:13px; text-align:left; }
+.category-term-drawer { position:fixed; top:112px; right:24px; z-index:40; width:min(380px,calc(100vw - 32px)); max-height:calc(100vh - 136px); overflow:auto; padding:18px; border:1px solid #cbdcf4; border-radius:20px; background:rgba(255,255,255,.98); box-shadow:0 22px 60px rgba(15,23,42,.22); }
+.category-term-drawer-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.category-term-drawer-head h3 { margin:0; font-size:20px; }
+.category-term-drawer-head .eyebrow { margin-bottom:4px; }
+.category-term-drawer-list { display:grid; gap:8px; }
+.category-term-drawer-list .term-item { display:block; }
+.category-term-drawer-list .term-item small { display:block; margin-top:5px; color:var(--muted); }
 .admin-term-pager { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
 .admin-select-header,.admin-select-cell { width:48px; text-align:center; }
 .admin-select-label,.admin-bulk-select-label { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; color:var(--muted); font-size:12px; cursor:pointer; }
@@ -114,6 +121,11 @@ button { cursor: pointer; }
 .html-article-row { margin:10px 0 14px; }
 .html-article-choice { display:inline-flex; align-items:center; justify-content:center; padding:9px 14px; border:1px solid #bfdbfe; border-radius:10px; background:#eff6ff; color:#1d4ed8; font-weight:700; text-decoration:none; }
 .html-article-choice:hover { background:#dbeafe; }
+.deep-content-panel { min-height:360px; }
+.deep-content-panel .html-article-row { margin:0 0 16px; }
+.deep-content-panel .html-article-choice { min-height:104px; width:100%; font-size:22px; border-radius:16px; background:linear-gradient(135deg,#eff6ff,#e0f2fe); }
+.deep-content-panel .article-list { margin-top:14px; }
+.video-learning-panel { min-height:190px; }
 .compact-empty { display:block; padding:8px 0; }
 .html-library-panel { margin-top:18px; }
 .html-bundle-heading { margin-top:22px; }
@@ -217,6 +229,7 @@ button { cursor: pointer; }
   .term-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
+  .category-term-drawer { top:92px; right:12px; width:calc(100vw - 24px); max-height:calc(100vh - 108px); }
   .page-shell { padding: 14px; }
   .topbar, .term-top { flex-direction: column; align-items: flex-start; }
   .search-row, .form-row-2 { grid-template-columns: 1fr; }

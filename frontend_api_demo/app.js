@@ -25,6 +25,7 @@ const State = {
   categoryPage: 1,
   categorySearch: '',
   expandedCategoryIds: {},
+  categoryTermDrawerOpen: false,
   searchText: '',
   adminFilter: '',
   adminStatus: 'all',
@@ -259,9 +260,19 @@ function articlesPanelHtml(term) {
   const list = relatedArticles(term).slice(0, 4);
   const selected = getArticle(State.selectedArticleId) || list[0];
   const htmlChoice = term?.htmlArticleAvailable && term.htmlArticleUrl
-    ? `<a class="html-article-choice" href="${escapeHtml(term.htmlArticleUrl)}" target="_blank" rel="noopener">科普文章</a>`
-    : '<span class="empty-box compact-empty">无对应文章</span>';
-  return `<div class="card panel"><div class="section-head"><h3>专题科普</h3><span class="muted">${articles().length} 篇</span></div><div class="html-article-row">${htmlChoice}</div><div class="article-list">${list.map(a => `<button class="article-item ${selected?.id === a.id ? 'active' : ''}" data-article="${a.id}"><span class="article-cover">${escapeHtml(a.coverLabel)}</span><strong>${escapeHtml(a.title)}</strong><small>${escapeHtml(a.difficulty)} · ${(a.relatedKeywords || []).slice(0,3).map(escapeHtml).join(' / ')}</small></button>`).join('') || '<span class="muted">暂无数据库专题文章</span>'}</div>${selected ? `<div class="article-detail"><h4>${escapeHtml(selected.title)}</h4><p class="muted">${escapeHtml(selected.summary)}</p><p>${escapeHtml(selected.content)}</p><div class="support-tags">${(selected.relatedKeywords || []).map(k => `<button class="quick-tag js-article-keyword" data-keyword="${escapeHtml(k)}">${escapeHtml(k)}</button>`).join('')}</div></div>` : ''}</div>`;
+    ? `<a class="html-article-choice" href="${escapeHtml(term.htmlArticleUrl)}" target="_blank" rel="noopener">深度内容</a>`
+    : '';
+  const categoryTermCount = termsByCategory(term?.categoryId || State.selectedCategoryId).length;
+  const articleList = list.length ? `<div class="article-list">${list.map(a => `<button class="article-item ${selected?.id === a.id ? 'active' : ''}" data-article="${a.id}"><span class="article-cover">${escapeHtml(a.coverLabel)}</span><strong>${escapeHtml(a.title)}</strong><small>${escapeHtml(a.difficulty)} · ${(a.relatedKeywords || []).slice(0,3).map(escapeHtml).join(' / ')}</small></button>`).join('')}</div>` : '';
+  const articleDetail = selected ? `<div class="article-detail"><h4>${escapeHtml(selected.title)}</h4><p class="muted">${escapeHtml(selected.summary)}</p><p>${escapeHtml(selected.content)}</p><div class="support-tags">${(selected.relatedKeywords || []).map(k => `<button class="quick-tag js-article-keyword" data-keyword="${escapeHtml(k)}">${escapeHtml(k)}</button>`).join('')}</div></div>` : '';
+  return `<div class="card panel deep-content-panel"><div class="section-head"><h3>专题科普</h3><span class="muted">${categoryTermCount} 个术语</span></div><div class="html-article-row">${htmlChoice}</div>${articleList}${articleDetail}</div>`;
+}
+function categoryTermDrawerHtml() {
+  if (!State.categoryTermDrawerOpen) return '';
+  const category = getCategory(State.selectedCategoryId);
+  const selectedTerms = termsByCategory(State.selectedCategoryId);
+  if (!category || !category.parent_id) return '';
+  return `<aside class="category-term-drawer" aria-label="${escapeHtml(category.name_zh)}术语列表"><div class="category-term-drawer-head"><div><span class="eyebrow">${escapeHtml(getCategory(category.parent_id)?.name_zh || '')}</span><h3>${escapeHtml(category.name_zh)}</h3></div><button class="btn ghost small" id="closeCategoryTermDrawerBtn" aria-label="关闭术语列表">×</button></div><div class="category-term-drawer-list">${selectedTerms.map(t => `<button class="term-item ${Number(t.id) === Number(State.selectedTermId) ? 'active' : ''}" data-drawer-term="${t.id}">${progressFor(t.id).learned_at ? '✓ ' : ''}${escapeHtml(t.term.zh)}<small>${escapeHtml(t.term.en)}</small></button>`).join('') || '<span class="muted">暂无术语</span>'}</div></aside>`;
 }
 function learningPanelHtml(term) {
   if (!State.user) return `<div class="card panel"><div class="section-head"><h3>我的学习</h3></div><div class="empty-box">登录后可以收藏术语、标记已学并保存测验最高分。</div></div>`;
@@ -280,7 +291,7 @@ function quizPanelHtml(term) {
 function renderHome() {
   const term = currentTerm();
   const results = State.searchText ? searchTerms(State.searchText) : [];
-  app.innerHTML = `<div class="page-shell">${topbar()}<section class="hero"><div class="card hero-panel"><h2>能源术语、科研与焊接智能平台</h2><p></p><div class="hero-grid"><div class="stat-card"><strong>${terms().length}</strong><span>术语</span></div><div class="stat-card"><strong>${articles().length}</strong><span>专题文章</span></div><div class="stat-card"><strong>${learnedTerms().length}</strong><span>已学记录</span></div><div class="stat-card"><strong>${terms().filter(hasVideo).length}</strong><span>视频</span></div></div></div><div class="card hero-side"><h3>推荐学习路径</h3><ul class="feature-list"><li>先读专题文章，建立背景知识</li><li>再查三语术语，理解专业表达</li><li>收藏重点词条，标记学习进度</li><li>最后用随堂测验自查掌握程度</li></ul></div></section><div class="layout"><aside class="card panel"><div class="section-head"><h3>分类导航</h3></div><div class="category-list">${categories().map(c => `<button class="category-item ${c.id === State.selectedCategoryId ? 'active' : ''}" data-category="${c.id}"><strong>${escapeHtml(c.name_zh)}</strong><br><span class="muted">${escapeHtml(c.name_en || '')}</span></button>`).join('')}</div><div class="section-head"><h3>当前分类术语</h3></div><div class="term-list">${termsByCategory(State.selectedCategoryId).map(t => `<button class="term-item ${t.id === term?.id ? 'active' : ''}" data-term="${t.id}">${progressFor(t.id).learned_at ? '✓ ' : ''}${escapeHtml(t.term.zh)}</button>`).join('') || '<span class="muted">暂无术语</span>'}</div></aside><section class="main-stack"><div class="card search-box"><div class="section-head"><h2>术语检索</h2><span class="muted">${State.searchText ? `检索到 ${results.length} 条` : '输入术语开始检索'}</span></div><div class="search-row"><input class="input" id="searchInput" value="${escapeHtml(State.searchText)}" placeholder="逆变器 / inverter / инвертор"><button class="btn primary" id="searchBtn">查询术语</button></div>${State.searchText ? `<div class="info-box"><h4>检索结果</h4>${results.map(t => `<button class="quick-tag" data-term="${t.id}">${escapeHtml(t.term.zh)} · ${escapeHtml(t.term.en)}</button>`).join('') || '<span class="muted">无结果</span>'}</div>` : ''}</div>${term ? termCardHtml(term) : '<div class="card panel">暂无术语数据</div>'}${quizPanelHtml(term)}</section><aside class="side-stack"><div class="card panel"><div class="section-head"><h3>视频学习</h3></div>${term ? videoPanelHtml(term) : ''}</div>${learningPanelHtml(term)}${articlesPanelHtml(term)}</aside></div></div>`;
+  app.innerHTML = `<div class="page-shell">${topbar()}<section class="hero"><div class="card hero-panel"><h2>能源术语、科研与焊接智能平台</h2><p></p><div class="hero-grid"><div class="stat-card"><strong>${terms().length}</strong><span>术语</span></div><div class="stat-card"><strong>${articles().length}</strong><span>专题文章</span></div><div class="stat-card"><strong>${learnedTerms().length}</strong><span>已学记录</span></div><div class="stat-card"><strong>${terms().filter(hasVideo).length}</strong><span>视频</span></div></div></div><div class="card hero-side"><h3>推荐学习路径</h3><ul class="feature-list"><li>先读专题文章，建立背景知识</li><li>再查三语术语，理解专业表达</li><li>收藏重点词条，标记学习进度</li><li>最后用随堂测验自查掌握程度</li></ul></div></section><div class="layout"><aside class="card panel"><div class="section-head"><h3>分类导航</h3></div><div class="category-list">${categories().map(c => `<button class="category-item ${c.id === State.selectedCategoryId ? 'active' : ''}" data-category="${c.id}"><strong>${escapeHtml(c.name_zh)}</strong><br><span class="muted">${escapeHtml(c.name_en || '')}</span></button>`).join('')}</div></aside><section class="main-stack"><div class="card search-box"><div class="section-head"><h2>术语检索</h2><span class="muted">${State.searchText ? `检索到 ${results.length} 条` : '输入术语开始检索'}</span></div><div class="search-row"><input class="input" id="searchInput" value="${escapeHtml(State.searchText)}" placeholder="逆变器 / inverter / инвертор"><button class="btn primary" id="searchBtn">查询术语</button></div>${State.searchText ? `<div class="info-box"><h4>检索结果</h4>${results.map(t => `<button class="quick-tag" data-term="${t.id}">${escapeHtml(t.term.zh)} · ${escapeHtml(t.term.en)}</button>`).join('') || '<span class="muted">无结果</span>'}</div>` : ''}</div>${term ? termCardHtml(term) : '<div class="card panel">暂无术语数据</div>'}${quizPanelHtml(term)}</section><aside class="side-stack">${articlesPanelHtml(term)}<div class="card panel video-learning-panel"><div class="section-head"><h3>视频学习</h3></div>${term ? videoPanelHtml(term) : ''}</div>${learningPanelHtml(term)}</aside></div>${categoryTermDrawerHtml()}</div>`;
   bindCommon();
   enhanceCategoryNavigation();
 }
@@ -326,6 +337,7 @@ function enhanceCategoryNavigation() {
     if (!children.length) {
       State.selectedCategoryId = id;
       State.selectedTermId = termsByCategory(id)[0]?.id || null;
+      State.categoryTermDrawerOpen = false;
     } else {
       State.expandedCategoryIds[id] = !State.expandedCategoryIds[id];
     }
@@ -335,6 +347,7 @@ function enhanceCategoryNavigation() {
   document.querySelectorAll('.category-child[data-category]').forEach(button => button.addEventListener('click', () => {
     State.selectedCategoryId = String(button.dataset.category);
     State.selectedTermId = termsByCategory(State.selectedCategoryId)[0]?.id || null;
+    State.categoryTermDrawerOpen = true;
     clearQuiz();
     render();
   }));
@@ -391,6 +404,8 @@ function renderAdmin() {
 function bindCommon() {
   document.querySelectorAll('[data-category]').forEach(btn => btn.onclick = () => { State.selectedCategoryId = btn.dataset.category; State.selectedTermId = termsByCategory(State.selectedCategoryId)[0]?.id || null; clearQuiz(); render(); });
   document.querySelectorAll('[data-term]').forEach(btn => btn.onclick = () => { State.selectedTermId = Number(btn.dataset.term); State.selectedCategoryId = getTerm(State.selectedTermId)?.categoryId || State.selectedCategoryId; clearQuiz(); render(); });
+  document.querySelectorAll('[data-drawer-term]').forEach(btn => btn.onclick = () => { State.selectedTermId = Number(btn.dataset.drawerTerm); clearQuiz(); render(); });
+  document.getElementById('closeCategoryTermDrawerBtn')?.addEventListener('click', () => { State.categoryTermDrawerOpen = false; render(); });
   document.querySelectorAll('[data-article]').forEach(btn => btn.onclick = () => { State.selectedArticleId = Number(btn.dataset.article); render(); });
   document.querySelectorAll('.js-article-keyword').forEach(btn => btn.onclick = () => { State.searchText = btn.dataset.keyword; const r = searchTerms(State.searchText)[0]; if (r) { State.selectedTermId = r.id; State.selectedCategoryId = r.categoryId; } clearQuiz(); render(); });
   document.getElementById('searchBtn')?.addEventListener('click', () => { State.searchText = document.getElementById('searchInput').value.trim(); const r = searchTerms(State.searchText)[0]; if (r) { State.selectedTermId = r.id; State.selectedCategoryId = r.categoryId; } clearQuiz(); render(); });
