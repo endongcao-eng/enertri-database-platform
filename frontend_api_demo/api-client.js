@@ -55,11 +55,23 @@ async function loginApi(username, password) {
   saveAuth(data.access_token, data.user);
   return data.user;
 }
+async function loadAllTerms(status = 'all') {
+  const pageSize = 1000;
+  const loaded = [];
+  let offset = 0;
+  while (true) {
+    const page = await api(`/terms?status=${encodeURIComponent(status)}&limit=${pageSize}&offset=${offset}`);
+    loaded.push(...(Array.isArray(page) ? page : []));
+    if (!Array.isArray(page) || page.length < pageSize) break;
+    offset += page.length;
+  }
+  return loaded;
+}
 async function loadDbFromApi(status = 'all') {
   const articleStatus = status === 'all' ? 'all' : 'approved';
   const [categories, terms, articles] = await Promise.all([
     api('/categories'),
-    api(`/terms?status=${encodeURIComponent(status)}&limit=1000`),
+    loadAllTerms(status),
     api(`/articles?status=${articleStatus}`),
   ]);
   let progress = [];

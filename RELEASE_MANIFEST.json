@@ -1,6 +1,6 @@
 {
   "name": "EnerTri 网页试用部署准备版",
-  "version": "4.7.0-webprep.38",
+  "version": "4.7.0-webprep.39",
   "api_business_version": "4.7.0",
   "date": "2026-11-14",
   "status": "preparation_candidate_not_public_ready",
@@ -35,6 +35,7 @@
   },
   "prior_manifest": "review/input_release_manifest.json",
   "changes": [
+    "术语库前端改为按分页自动加载全部术语，超过1000条时不再隐藏早期录入的术语",
     "将研究型三栏 UI 正式接入术语库首页，保留真实术语、专题、视频、学习进度与随堂测验功能",
     "按研究型三栏模板重构全界面 UI Demo，保留现有平台功能入口与教师、管理员界面",
     "优化分类术语右侧弹出列表、突出深度内容模块并显示当前小分类术语数量",
