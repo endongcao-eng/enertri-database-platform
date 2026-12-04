@@ -40,6 +40,7 @@ from .development_execution_service import seed_demo_closed_loop
 from .migration_bootstrap import upgrade_database
 from .file_validation import FileValidationError, validate_file_bytes
 from .audit import write_audit
+from .term_maintainer import TermMaintainerScanRequest, scan_terms
 
 app = FastAPI(title="EnerTri Research & Welding Platform API", version="4.7.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
@@ -458,6 +459,19 @@ def list_terms(
         like = f"%{q}%"
         stmt = stmt.where(or_(Term.zh.like(like), Term.en.like(like), Term.ru.like(like), Term.definition_zh_academic.like(like)))
     return [term_to_out(t) for t in db.scalars(stmt).unique().all()]
+
+
+@app.post("/api/term-maintainer/scan")
+def term_maintainer_scan(
+    payload: TermMaintainerScanRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(admin_user),
+):
+    """Read-only terminology quality scan; all writes remain human-confirmed."""
+    result = scan_terms(db, payload, user_id=user.id)
+    write_audit(db, action="term.maintainer.scanned", resource_type="terms", resource_id="batch", actor=user, details={"scanned": result["scanned"], "issue_terms": result["issue_terms"], "use_ai": payload.use_ai})
+    db.commit()
+    return result
 
 
 

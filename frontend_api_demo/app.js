@@ -43,6 +43,9 @@ const State = {
   bundleUploadBusy: false,
   bundleUploadResult: null,
   bundleUploadError: '',
+  termMaintainerBusy: false,
+  termMaintainerResult: null,
+  termMaintainerError: '',
   editingId: null,
   editingArticleId: null,
   quiz: null,
@@ -463,6 +466,7 @@ function bindAdmin() {
   document.getElementById('refreshBtn').onclick = async () => { State.adminSelectedIds = {}; await refreshData(); renderAdmin(); };
   document.getElementById('importExcelBtn').onclick = importExcelFromAdmin;
   ensureExcelCategoryInput();
+  ensureTermMaintainerPanel();
   ensureHtmlLibraryInput();
   document.getElementById('uploadHtmlLibraryBtn').onclick = uploadHtmlLibraryFromAdmin;
   document.getElementById('uploadHtmlBundleBtn').onclick = uploadHtmlBundlesFromAdmin;
@@ -501,6 +505,40 @@ function bindAdmin() {
   ensureAdminControls();
   ensureTermCategoryInputs();
   ensureRussianDefinitionInput();
+}
+
+function renderTermMaintainerResult(result) {
+  if (!result) return '';
+  const rows = (result.items || []).slice(0, 100).map(item => `<tr><td>${item.term_id}</td><td><strong>${escapeHtml(item.zh)}</strong><br><small>${escapeHtml(item.en)}</small></td><td>${escapeHtml(item.category || '未分类')}</td><td>${item.findings.map(f => `<span class="badge ${f.severity === 'high' ? 'danger' : f.severity === 'medium' ? 'warning' : ''}">${escapeHtml(f.message)}</span>`).join(' ')}</td></tr>`).join('');
+  const aiRows = (result.ai_review?.items || []).slice(0, 40).map(item => `<li><strong>#${escapeHtml(item.term_id)}</strong> ${escapeHtml(item.message || '')}${item.suggested_action ? `<span class="muted">建议：${escapeHtml(item.suggested_action)}</span>` : ''}</li>`).join('');
+  return `<div class="notice success">已检查 ${result.scanned} 条，发现 ${result.issue_count} 个问题，涉及 ${result.issue_terms} 条术语。${escapeHtml(result.message || '')}</div>${rows ? `<div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>术语</th><th>分类</th><th>检查结果</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty-box">规则检查未发现问题。</div>'}${result.ai_review?.message ? `<div class="notice">${escapeHtml(result.ai_review.message)}</div>` : ''}${aiRows ? `<div class="maintainer-ai-results"><h4>AI 辅助建议</h4><ul>${aiRows}</ul></div>` : ''}`;
+}
+
+function ensureTermMaintainerPanel() {
+  const anchor = document.querySelector('.excel-import-panel');
+  if (!anchor || document.getElementById('termMaintainerPanel')) return;
+  const panel = document.createElement('div');
+  panel.id = 'termMaintainerPanel';
+  panel.className = 'card panel term-maintainer-panel';
+  panel.innerHTML = `<div class="section-head"><div><h2>术语库智能维护员</h2><p class="muted">检查缺失字段、重复术语、分类和中英俄字段风险，只生成建议，不会自动修改数据。</p></div></div><div class="toolbar"><select class="select" id="maintainerStatus"><option value="all">全部状态</option><option value="draft">草稿</option><option value="submitted">待审核</option><option value="approved">已通过</option></select><label class="check-row"><input type="checkbox" id="maintainerUseAi">启用 AI 辅助检查</label><button class="btn primary" id="maintainerScanBtn" ${State.termMaintainerBusy ? 'disabled' : ''}>${State.termMaintainerBusy ? '检查中...' : '开始检查'}</button></div><div id="termMaintainerResult">${State.termMaintainerError ? `<div class="notice error">${escapeHtml(State.termMaintainerError)}</div>` : renderTermMaintainerResult(State.termMaintainerResult)}</div>`;
+  anchor.insertAdjacentElement('afterend', panel);
+  document.getElementById('maintainerScanBtn').onclick = async () => {
+    State.termMaintainerBusy = true;
+    State.termMaintainerError = '';
+    panel.querySelector('#maintainerScanBtn').disabled = true;
+    panel.querySelector('#maintainerScanBtn').textContent = '检查中...';
+    try {
+      State.termMaintainerResult = await scanTermsWithMaintainer({ status: panel.querySelector('#maintainerStatus').value, use_ai: panel.querySelector('#maintainerUseAi').checked, limit: 5000 });
+      panel.querySelector('#termMaintainerResult').innerHTML = renderTermMaintainerResult(State.termMaintainerResult);
+    } catch (e) {
+      State.termMaintainerError = e.message || '检查失败';
+      panel.querySelector('#termMaintainerResult').innerHTML = `<div class="notice error">${escapeHtml(State.termMaintainerError)}</div>`;
+    } finally {
+      State.termMaintainerBusy = false;
+      panel.querySelector('#maintainerScanBtn').disabled = false;
+      panel.querySelector('#maintainerScanBtn').textContent = '开始检查';
+    }
+  };
 }
 
 function selectedAdminIds() {

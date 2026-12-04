@@ -96,6 +96,9 @@ async function importExcelApi(file, parentCategoryName = '', childCategoryName =
   if (String(childCategoryName || '').trim()) formData.append('category_child', String(childCategoryName).trim());
   return api('/import/excel', { method: 'POST', body: formData });
 }
+async function scanTermsWithMaintainer(payload = {}) {
+  return api('/term-maintainer/scan', { method: 'POST', body: JSON.stringify(payload) });
+}
 async function uploadHtmlLibraryApi(files) {
   const formData = new FormData();
   for (const file of files) formData.append('files', file);
