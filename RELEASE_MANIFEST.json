@@ -1,6 +1,6 @@
 {
   "name": "EnerTri 网页试用部署准备版",
-  "version": "4.7.0-webprep.40",
+  "version": "4.7.0-webprep.41",
   "api_business_version": "4.7.0",
   "date": "2026-11-14",
   "status": "preparation_candidate_not_public_ready",
@@ -35,6 +35,7 @@
   },
   "prior_manifest": "review/input_release_manifest.json",
   "changes": [
+    "管理员后台专题文章与分类中的分类列表改为每页20个并支持翻页",
     "新增只读术语库智能维护员：检查缺失字段、重复术语、分类风险和中英俄字段异常，可选调用 AI 生成修改建议，不自动覆盖数据",
     "术语库前端改为按分页自动加载全部术语，超过1000条时不再隐藏早期录入的术语",
     "将研究型三栏 UI 正式接入术语库首页，保留真实术语、专题、视频、学习进度与随堂测验功能",
