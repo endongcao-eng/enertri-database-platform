@@ -1,4 +1,6 @@
 const ResearchTools = {
+  ownerId: null,
+  module: 'software',
   software: 'matlab',
   sections: { matlab: 'editor', ansys: 'model', comsol: 'model' },
   notice: '',
@@ -80,14 +82,28 @@ function researchToolPanel(software, section) {
   if (section === 'physics') return `<div class="rt-panel-head"><h3>物理场与边界</h3><span>Physics</span></div>${researchToolSelect('physics', '物理场', [['heat', '固体传热'], ['fluids', '流体流动'], ['heat-fluids', '共轭传热'], ['structural', '固体力学']])}${researchToolText('boundary', '边界条件', 6)}`;
   return `<div class="rt-panel-head"><h3>研究与结果</h3><span>Study</span></div>${researchToolSelect('study', '研究类型', [['stationary', '稳态'], ['transient', '瞬态'], ['parametric', '参数扫描']])}<div class="rt-empty">求解进度、温度与速度场、参数曲线将在 COMSOL 计算节点接入后显示。</div>`;
 }
-function researchToolsHtml() {
+function researchSoftwareHtml() {
   const software = ResearchTools.software;
   const section = ResearchTools.sections[software];
   const draft = researchToolDraft(software);
   const labels = { matlab: 'MATLAB', ansys: 'Ansys', comsol: 'COMSOL' };
   return `<section class="rt-workbench"><header class="rt-hero"><div><span class="eyebrow">RESEARCH TOOLS</span><h2>科研工具</h2><p>选择软件并编辑模型配置；项目草稿保存在当前浏览器。</p></div><span class="rt-connection">计算节点未连接</span></header><div class="rt-software-choices">${Object.entries(labels).map(([id, label]) => `<button class="rt-software-choice ${software === id ? 'active' : ''}" data-rt-software="${id}" aria-pressed="${software === id}"><strong>${label}</strong><span>${{ matlab: '脚本 · 数据处理', ansys: '几何 · 网格 · 求解', comsol: '多物理场 · 研究' }[id]}</span></button>`).join('')}</div><div class="rt-layout"><aside class="rt-explorer"><h3>${labels[software]} 项目</h3>${researchToolField('project', '项目名称')}<div class="rt-tree">${RESEARCH_TOOL_SECTIONS[software].map(([id, title], index) => `<button data-rt-section="${id}" class="${section === id ? 'active' : ''}"><span>${String(index + 1).padStart(2, '0')}</span>${title}</button>`).join('')}</div><label class="rt-field"><span>关联文件</span><input class="input" id="rtFile" type="file" accept="${software === 'matlab' ? '.m,.mat,.csv' : software === 'ansys' ? '.cas,.dat,.msh,.step,.stp,.iges,.igs,.wbpj' : '.mph,.step,.stp,.csv'}"></label><p class="rt-file-name" id="rtFileName">本地选择的文件暂不会上传</p></aside><div class="rt-main"><div class="card panel rt-editor">${researchToolPanel(software, section)}</div><div class="card panel rt-actions">${researchToolText('description', '项目说明', 3)}<div class="inline-actions"><button class="btn secondary" id="rtSave">保存草稿</button><button class="btn secondary" id="rtExport">导出项目配置</button><button class="btn primary" id="rtRun" disabled title="需要先接入计算节点">运行（待接入）</button></div><div id="rtNotice" role="status" aria-live="polite">${ResearchTools.notice ? escapeHtml(ResearchTools.notice) : ''}</div></div></div></div></section>`;
 }
+function researchToolsHtml() {
+  const ownerId = State.user?.id ?? null;
+  if (ResearchTools.ownerId !== ownerId) {
+    ResearchTools.ownerId = ownerId;
+    ResearchTools.drafts = {};
+    ResearchTools.notice = '';
+  }
+  return `<nav class="rt-module-nav"><button data-rt-module="software" class="${ResearchTools.module === 'software' ? 'active' : ''}">科研软件</button><button data-rt-module="hardware" class="${ResearchTools.module === 'hardware' ? 'active' : ''}">硬件方案设计</button></nav>` + (ResearchTools.module === 'hardware' ? hardwareDesignHtml() : researchSoftwareHtml());
+}
 function bindResearchTools() {
+  document.querySelectorAll('[data-rt-module]').forEach(button => button.onclick = () => {
+    ResearchTools.module = button.dataset.rtModule;
+    renderWorkspace();
+  });
+  if (ResearchTools.module === 'hardware') { bindHardwareDesign(); return; }
   document.querySelectorAll('[data-rt-software]').forEach(button => button.onclick = () => {
     ResearchTools.software = button.dataset.rtSoftware;
     ResearchTools.notice = '';

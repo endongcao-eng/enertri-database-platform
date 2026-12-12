@@ -9,18 +9,16 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.drop_constraint("ck_users_role", "users", type_="check")
-    op.create_check_constraint(
-        "ck_users_role",
-        "users",
-        "role IN ('learning_user','teacher','researcher','production_engineer','review_expert','admin','system_admin')",
-    )
+    with op.batch_alter_table("users") as batch_op:
+        batch_op.drop_constraint("ck_users_role", type_="check")
+        batch_op.create_check_constraint(
+            "ck_users_role", "role IN ('learning_user','teacher','researcher','production_engineer','review_expert','admin','system_admin')"
+        )
 
 
 def downgrade() -> None:
-    op.drop_constraint("ck_users_role", "users", type_="check")
-    op.create_check_constraint(
-        "ck_users_role",
-        "users",
-        "role IN ('learning_user','researcher','production_engineer','review_expert','admin','system_admin')",
-    )
+    with op.batch_alter_table("users") as batch_op:
+        batch_op.drop_constraint("ck_users_role", type_="check")
+        batch_op.create_check_constraint(
+            "ck_users_role", "role IN ('learning_user','researcher','production_engineer','review_expert','admin','system_admin')"
+        )

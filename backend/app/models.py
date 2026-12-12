@@ -812,6 +812,19 @@ class SimulationArtifact(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
+class HardwareDesign(Base):
+    __tablename__ = "hardware_designs"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    title = Column(String(160), nullable=False)
+    requirement = Column(Text, nullable=False)
+    source = Column(String(16), nullable=False, default="template")
+    design_json = Column(Text, nullable=False)
+    revision = Column(Integer, nullable=False, default=1)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+
 class QuizSession(Base):
     __tablename__ = "quiz_sessions"
     token_hash = Column(String(64), primary_key=True)

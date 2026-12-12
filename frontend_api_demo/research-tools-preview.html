@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EnerTri 科研工具预览</title>
-  <link rel="stylesheet" href="styles.css?v=4.7.0-webprep.42">
+  <link rel="stylesheet" href="styles.css?v=4.7.0-webprep.43">
 </head>
 <body>
   <main class="page-shell">
@@ -18,11 +18,13 @@
       return String(value ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s]);
     }
     function renderWorkspace() {
+      if (ResearchTools.module === 'hardware') { window.location.href = 'hardware-design-preview.html'; return; }
       document.getElementById('preview').innerHTML = researchToolsHtml();
       bindResearchTools();
     }
   </script>
-  <script src="research-tools.js?v=4.7.0-webprep.42"></script>
+  <script src="hardware-design.js?v=4.7.0-webprep.43"></script>
+  <script src="research-tools.js?v=4.7.0-webprep.43"></script>
   <script>renderWorkspace();</script>
 </body>
 </html>

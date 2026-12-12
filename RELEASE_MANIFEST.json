@@ -1,10 +1,10 @@
 {
   "name": "EnerTri 网页试用部署准备版",
-  "version": "4.7.0-webprep.42",
+  "version": "4.7.0-webprep.43",
   "api_business_version": "4.7.0",
   "date": "2026-12-12",
   "status": "preparation_candidate_not_public_ready",
-  "database_head": "v4_7_teacher_role",
+  "database_head": "v4_7_hardware_designs",
   "validation": {
     "isolated_sqlite_tests": 60,
     "test_modules": 15,
@@ -35,6 +35,7 @@
   },
   "prior_manifest": "review/input_release_manifest.json",
   "changes": [
+    "科研工具新增硬件方案设计：低压传感器方案模板、受控 AI 草稿、器件和接线编辑、用户私有保存、Excel/JSON/打印导出",
     "智能工作台增加科研工具界面，支持 MATLAB、Ansys、COMSOL 项目配置、浏览器草稿和 JSON 导出，远程计算节点接入前禁用运行",
     "管理员后台专题文章与分类中的分类列表改为每页20个并支持翻页",
     "新增只读术语库智能维护员：检查缺失字段、重复术语、分类风险和中英俄字段异常，可选调用 AI 生成修改建议，不自动覆盖数据",

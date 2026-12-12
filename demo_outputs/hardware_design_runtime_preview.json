@@ -1,0 +1,96 @@
+{
+  "api_status": 201,
+  "project": {
+    "id": 1,
+    "title": "氢动力无人机环境监测节点",
+    "requirement": "设计一个实验室低压原型，采集无人机周边温度、湿度和环境气压，先在台架上验证，不连接动力系统。",
+    "source": "template",
+    "revision": 1,
+    "design": {
+      "summary": "实验室低压环境监测原型草稿",
+      "parts": [
+        {
+          "id": "controller",
+          "name": "ESP32 开发板",
+          "specification": "3.3 V GPIO，USB 供电；具体型号待确认",
+          "quantity": 1,
+          "unit_cost": null,
+          "supplier_url": null,
+          "note": "确认板载稳压器、引脚定义与电源范围"
+        },
+        {
+          "id": "usb_supply",
+          "name": "USB 电源与数据线",
+          "specification": "符合开发板规格的 5 V USB 电源",
+          "quantity": 1,
+          "unit_cost": null,
+          "supplier_url": null,
+          "note": "仅为开发板供电，不连接动力系统"
+        },
+        {
+          "id": "ambient_sensor",
+          "name": "BME280 环境传感器模块",
+          "specification": "选用支持 3.3 V 的 I²C 模块",
+          "quantity": 1,
+          "unit_cost": null,
+          "supplier_url": null,
+          "note": "测量环境温度、湿度与气压；不能测量氢气浓度"
+        }
+      ],
+      "connections": [
+        {
+          "from_id": "usb_supply",
+          "from_pin": "USB 5 V / GND",
+          "to_id": "controller",
+          "to_pin": "USB 接口",
+          "signal": "供电"
+        },
+        {
+          "from_id": "controller",
+          "from_pin": "3V3",
+          "to_id": "ambient_sensor",
+          "to_pin": "VCC",
+          "signal": "3.3 V"
+        },
+        {
+          "from_id": "controller",
+          "from_pin": "GND",
+          "to_id": "ambient_sensor",
+          "to_pin": "GND",
+          "signal": "地"
+        },
+        {
+          "from_id": "controller",
+          "from_pin": "GPIO21",
+          "to_id": "ambient_sensor",
+          "to_pin": "SDA",
+          "signal": "I²C 数据"
+        },
+        {
+          "from_id": "controller",
+          "from_pin": "GPIO22",
+          "to_id": "ambient_sensor",
+          "to_pin": "SCL",
+          "signal": "I²C 时钟"
+        }
+      ],
+      "steps": [
+        "核对实际器件型号、引脚图和电气参数。",
+        "断电接线并测量供电电压，再连接 USB。",
+        "运行简单采样程序，记录传感器读数并与参考仪器对比。"
+      ],
+      "checks": [
+        "确认 3.3 V 逻辑电平与模块供电兼容。",
+        "核对接线、共地、额定电流和短路防护。",
+        "实物连接和测量需由具备相应经验的人员复核。"
+      ],
+      "assumptions": [
+        "此模板只覆盖实验室低压电子原型，不包含动力供电、燃料系统或飞行控制。",
+        "需求原文：设计一个实验室低压原型，采集无人机周边温度、湿度和环境气压，先在台架上验证，不连接动力系统。",
+        "零件价格和供应商未核实，需手工填写。"
+      ]
+    },
+    "created_at": "2026-12-12T04:45:04",
+    "updated_at": "2026-12-12T04:45:04"
+  }
+}

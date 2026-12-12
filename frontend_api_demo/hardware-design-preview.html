@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnerTri 硬件方案设计预览</title>
+  <link rel="stylesheet" href="styles.css?v=4.7.0-webprep.43">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar"><div class="brand"><div class="brand-mark">ET</div><div><h1>EnerTri</h1><p>智能工作台 · 硬件方案设计预览</p></div></div></header>
+    <nav class="workspace-tabs"><button class="active">科研工具</button></nav>
+    <div id="preview"></div>
+  </main>
+  <script>
+    const State = { user: { id: 'preview', role: 'admin' } };
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s]);
+    }
+    let previewRows = [];
+    let previewSeed = null;
+    async function api(path, options = {}) {
+      if (path.startsWith('/hardware-designs?') && !options.method) {
+        const query = new URLSearchParams(path.split('?')[1]);
+        return structuredClone(previewRows.slice(Number(query.get('offset') || 0), Number(query.get('offset') || 0) + Number(query.get('limit') || 100)));
+      }
+      if (path === '/hardware-designs' && options.method === 'POST') {
+        const payload = JSON.parse(options.body);
+        if (payload.use_ai) throw Error('独立预览页不调用 AI；请在正式平台中生成');
+        const copy = structuredClone(previewSeed);
+        copy.id = Date.now(); copy.title = payload.title; copy.requirement = payload.requirement;
+        copy.source = 'template'; copy.revision = 1;
+        previewRows.unshift(copy); return structuredClone(copy);
+      }
+      const id = Number(path.split('/')[2]);
+      if (options.method === 'PUT') {
+        const payload = JSON.parse(options.body);
+        const index = previewRows.findIndex(row => row.id === id);
+        previewRows[index] = {...previewRows[index], ...payload, revision: previewRows[index].revision + 1};
+        return structuredClone(previewRows[index]);
+      }
+      if (options.method === 'DELETE') {
+        previewRows = previewRows.filter(row => row.id !== id);
+        return null;
+      }
+      throw Error('此操作需在正式平台中完成');
+    }
+    async function apiDownload() { throw Error('Excel 导出请在登录正式平台后使用'); }
+    function renderWorkspace() {
+      document.getElementById('preview').innerHTML = researchToolsHtml();
+      bindResearchTools();
+    }
+  </script>
+  <script src="hardware-design.js?v=4.7.0-webprep.43"></script>
+  <script src="research-tools.js?v=4.7.0-webprep.43"></script>
+  <script>
+    fetch('hardware-design-demo.json').then(response => response.json()).then(example => {
+      previewRows = [example];
+      previewSeed = example;
+      ResearchTools.module = 'hardware';
+      HardwareDesigner.list = structuredClone(previewRows);
+      HardwareDesigner.active = HardwareDesigner.list[0];
+      HardwareDesigner.ownerId = State.user.id;
+      HardwareDesigner.loaded = true;
+      renderWorkspace();
+    }).catch(error => document.getElementById('preview').textContent = `预览加载失败：${error.message}`);
+  </script>
+</body>
+</html>

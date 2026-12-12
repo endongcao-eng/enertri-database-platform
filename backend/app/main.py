@@ -32,6 +32,7 @@ from .development_planning_router import router as development_planning_router
 from .development_execution_router import router as development_execution_router
 from .template_router import router as template_router
 from .html_library_router import router as html_library_router
+from .hardware_design_router import router as hardware_design_router
 from .capability_standard_service import seed_capability_standards
 from .research_profile_service import seed_demo_research_profiles
 from .project_matching_service import seed_demo_project_matching
@@ -68,6 +69,7 @@ app.include_router(development_planning_router)
 app.include_router(development_execution_router)
 app.include_router(template_router)
 app.include_router(html_library_router)
+app.include_router(hardware_design_router)
 
 
 @app.on_event("startup")
