@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnerTri 科研工具预览</title>
+  <link rel="stylesheet" href="styles.css?v=4.7.0-webprep.42">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar"><div class="brand"><div class="brand-mark">ET</div><div><h1>EnerTri</h1><p>智能工作台</p></div></div></header>
+    <nav class="workspace-tabs"><button class="active">科研工具</button></nav>
+    <div id="preview"></div>
+  </main>
+  <script>
+    const State = { user: { id: 'preview' } };
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s]);
+    }
+    function renderWorkspace() {
+      document.getElementById('preview').innerHTML = researchToolsHtml();
+      bindResearchTools();
+    }
+  </script>
+  <script src="research-tools.js?v=4.7.0-webprep.42"></script>
+  <script>renderWorkspace();</script>
+</body>
+</html>

@@ -117,8 +117,8 @@ function simulationWorkspaceHtml() {
 }
 function renderWorkspace() {
   if (!State.user) { beginNavigation('login'); return renderLogin('请先登录智能工作台。'); }
-  const content = Workspace.tab === 'research' ? researchWorkspaceHtml() : Workspace.tab === 'production' ? productionWorkspaceHtml() : Workspace.tab === 'analysis' ? analysisWorkspaceHtml() : simulationWorkspaceHtml();
-  app.innerHTML = `<div class="page-shell">${topbar('EnerTri 智能工作台','科研检索、学术写作、焊接生产、多模态分析与 CAE 集成')}<div class="workspace-status">${wsStatusHtml()}</div><nav class="workspace-tabs"><button data-wstab="research" class="${Workspace.tab==='research'?'active':''}">科研助手</button><button data-wstab="production" class="${Workspace.tab==='production'?'active':''}">生产助手</button><button data-wstab="analysis" class="${Workspace.tab==='analysis'?'active':''}">图像与多模态</button><button data-wstab="simulation" class="${Workspace.tab==='simulation'?'active':''}">仿真集成</button></nav>${content}${wsResultHtml()}</div>`;
+  const content = Workspace.tab === 'research' ? researchWorkspaceHtml() : Workspace.tab === 'production' ? productionWorkspaceHtml() : Workspace.tab === 'analysis' ? analysisWorkspaceHtml() : Workspace.tab === 'research-tools' ? researchToolsHtml() : simulationWorkspaceHtml();
+  app.innerHTML = `<div class="page-shell">${topbar('EnerTri 智能工作台','科研检索、学术写作、焊接生产、多模态分析与 CAE 集成')}<div class="workspace-status">${wsStatusHtml()}</div><nav class="workspace-tabs"><button data-wstab="research" class="${Workspace.tab==='research'?'active':''}">科研助手</button><button data-wstab="production" class="${Workspace.tab==='production'?'active':''}">生产助手</button><button data-wstab="analysis" class="${Workspace.tab==='analysis'?'active':''}">图像与多模态</button><button data-wstab="simulation" class="${Workspace.tab==='simulation'?'active':''}">仿真集成</button><button data-wstab="research-tools" class="${Workspace.tab==='research-tools'?'active':''}">科研工具</button></nav>${content}${wsResultHtml()}</div>`;
   bindCommon(); bindWorkspace();
   if (!Workspace.status) loadWorkspaceStatus();
   if (Workspace.tab === 'simulation' && !Workspace.simulations.length) loadSimulations();
@@ -127,6 +127,7 @@ async function loadWorkspaceStatus() { const navigationId = State.navigationId; 
 async function loadSimulations() { const navigationId = State.navigationId; try { const simulations = await api('/workspace/simulations'); if (!isCurrentNavigation(navigationId, 'workspace')) return; Workspace.simulations = simulations; renderWorkspace(); } catch (e) { if (isCurrentNavigation(navigationId, 'workspace')) { Workspace.error = e.message; renderWorkspace(); } } }
 function bindWorkspace() {
   document.querySelectorAll('[data-wstab]').forEach(b => b.onclick = () => { Workspace.tab = b.dataset.wstab; Workspace.result = null; Workspace.error = ''; renderWorkspace(); });
+  if (Workspace.tab === 'research-tools') bindResearchTools();
   document.getElementById('litSearchBtn')?.addEventListener('click', runLiteratureSearch);
   document.getElementById('hotspotBtn')?.addEventListener('click', runHotspots);
   bindImeEnter(document.getElementById('litQuery'), () => document.getElementById('litSearchBtn')?.click());
