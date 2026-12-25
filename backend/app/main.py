@@ -70,6 +70,10 @@ app.include_router(development_execution_router)
 app.include_router(template_router)
 app.include_router(html_library_router)
 app.include_router(hardware_design_router)
+from .manuscripts import router as manuscript_router
+from .form_routes import router as form_router
+app.include_router(manuscript_router)
+app.include_router(form_router)
 
 
 @app.on_event("startup")

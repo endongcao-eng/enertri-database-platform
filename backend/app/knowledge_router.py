@@ -265,7 +265,7 @@ def upload_paper_to_knowledge(
     if not kb or not _kb_access(kb, user, manage=True):
         raise HTTPException(status_code=404, detail="knowledge base not found")
     try:
-        record, duplicate = store_upload(db, user, file, confidentiality=confidentiality, external_ai_allowed=allow_external_ai, allowed_suffixes={".pdf", ".docx"})
+        record, duplicate = store_upload(db, user, file, confidentiality=confidentiality, external_ai_allowed=allow_external_ai, writing_consent=allow_external_ai, allowed_suffixes={".pdf", ".docx"})
     except InvalidStoredUpload as exc:
         doc = KnowledgeDocument(file_id=exc.record.id, knowledge_base_id=kb.id, title=exc.record.original_name, source_type="upload", owner_user_id=user.id, status="failed", page_count=0, metadata_json=json.dumps({"validation": exc.validation}, ensure_ascii=False))
         db.add(doc); db.commit(); db.refresh(doc)

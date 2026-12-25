@@ -173,6 +173,7 @@ function renderKnowledgeSystem() {
     : '<section class="card panel"><div class="empty-box">上传或选择一篇论文，开始证据化结构化阅读。</div></section>';
 
   app.innerHTML = `<div class="page-shell knowledge-shell">${topbar('EnerTri 文献与论文知识系统','V4.7 · 空间能源平台主库、补充检索与证据化论文解析')}
+    <div class="et-launch"><button id="etWrite" class="btn primary">基于所选文献写作</button></div>
     <section class="hero-grid knowledge-kpis"><div class="stat-card"><strong>${sourceCount}</strong><span>文献来源适配器</span></div><div class="stat-card"><strong>${mergedCount}</strong><span>跨源去重合并</span></div><div class="stat-card"><strong>${readyDocs}</strong><span>已结构化论文</span></div><div class="stat-card"><strong>${evidenceCount}</strong><span>当前证据对象</span></div></section>
     ${State.knowledgeError?`<div class="notice error">${escapeHtml(State.knowledgeError)}</div>`:''}
 
@@ -209,6 +210,7 @@ function focusKnowledgePage(page) {
 }
 
 function bindKnowledgeSystem() {
+  document.getElementById('etWrite').onclick=openManuscripts;
   document.getElementById('knowledgeBaseSelect')?.addEventListener('change', async e => {
     State.selectedKnowledgeBaseId = Number(e.target.value);
     State.knowledgeDocuments = await api(`/knowledge/documents?knowledge_base_id=${State.selectedKnowledgeBaseId}`);

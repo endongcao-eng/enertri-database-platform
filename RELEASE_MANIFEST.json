@@ -1,19 +1,19 @@
 {
   "name": "EnerTri 网页试用部署准备版",
-  "version": "4.7.0-webprep.43",
+  "version": "4.7.0-webprep.44",
   "api_business_version": "4.7.0",
-  "date": "2026-12-12",
+  "date": "2026-12-19",
   "status": "preparation_candidate_not_public_ready",
-  "database_head": "v4_7_hardware_designs",
+  "database_head": "v4_7_studio",
   "validation": {
-    "isolated_sqlite_tests": 60,
-    "test_modules": 15,
+    "isolated_sqlite_tests": 65,
+    "test_modules": 17,
     "python_compile": "passed",
     "javascript_syntax": "passed",
     "yaml_parse": "passed",
     "postgresql_docker_https": "not_run",
-    "browser_preview": "unavailable",
-    "external_ai": "not_run",
+    "browser_preview": "Chromium with real local API and synthetic documents",
+    "external_ai": "mock provider only",
     "load_test": "not_run",
     "dependency_audit": "target-environment-required",
     "railway_railpack": "configured_not_run",
@@ -31,10 +31,13 @@
       "证据阈值和无法确定机制",
       "能源动力相关性标注集与评测指标",
       "空间能源主库论文一键保存到个人知识库"
-    ]
+    ],
+    "postgresql_studio": "4 tests passed after upgrade from v4_7_hardware_designs",
+    "smtp": "mock only"
   },
   "prior_manifest": "review/input_release_manifest.json",
   "changes": [
+    "新增限定文献写作、引文回查与版本管理，模板字段配置、个人副本、原格式导出及送审",
     "科研工具新增硬件方案设计：低压传感器方案模板、受控 AI 草稿、器件和接线编辑、用户私有保存、Excel/JSON/打印导出",
     "智能工作台增加科研工具界面，支持 MATLAB、Ansys、COMSOL 项目配置、浏览器草稿和 JSON 导出，远程计算节点接入前禁用运行",
     "管理员后台专题文章与分类中的分类列表改为每页20个并支持翻页",
@@ -71,8 +74,8 @@
     "重新解析使用暂存目录和数据库提交前的原子替换策略",
     "增加 Worker 心跳表、真实数据库/Volume/Worker 健康与就绪检查",
     "收紧视频分析与术语视频上传、项目匹配和直接仿真创建/执行接口的权限",
-    "删除论文时同步删除 paper_ingest 任务、任务文件和任务事件"
-    ,"表格文本策略增加正文网格、双栏字符碎片网格和整页正文候选拦截；对带表题的无边框表格使用文本块和列锚点提取；旧版本无坐标表格在详情页隐藏并提示重新解析",
+    "删除论文时同步删除 paper_ingest 任务、任务文件和任务事件",
+    "表格文本策略增加正文网格、双栏字符碎片网格和整页正文候选拦截；对带表题的无边框表格使用文本块和列锚点提取；旧版本无坐标表格在详情页隐藏并提示重新解析",
     "Excel 导入支持提交前填写分类，自动创建或复用分类，并将重复词条重新归类；兼容关联词汇列",
     "术语分类支持大分类与小分类层级，Excel 和直接录入均可自动创建或复用层级；前台分类导航按大分类分页折叠，管理员术语表按20条分页并支持关键词、状态和主题筛选",
     "管理员术语表支持当前筛选页全选、批量审核通过和批量删除；批量接口去重术语 ID 并保留单条操作权限",

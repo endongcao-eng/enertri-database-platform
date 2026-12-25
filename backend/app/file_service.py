@@ -59,6 +59,7 @@ def store_upload(
     *,
     confidentiality: str = "internal",
     external_ai_allowed: bool = True,
+    writing_consent: bool = False,
     task_id: int | None = None,
     allowed_suffixes: set[str] | None = None,
     parse_status: str = "pending",
@@ -72,6 +73,9 @@ def store_upload(
         raise HTTPException(status_code=400, detail=f"不支持的文件格式：{suffix or '无扩展名'}")
     if confidentiality not in {"public", "internal", "confidential", "restricted"}:
         raise HTTPException(status_code=400, detail="无效的保密等级")
+    writing_consent = bool(writing_consent and external_ai_allowed and user.role == "learning_user"
+                           and confidentiality in {"public","internal"}
+                           and os.getenv("STUDENT_WRITING_AI_ENABLED") == "true")
     if confidentiality == "restricted":
         external_ai_allowed = False
     if external_ai_allowed and not has_permission(user.role, "ai.external"):
@@ -113,6 +117,7 @@ def store_upload(
         confidentiality_rank = {"public": 0, "internal": 1, "confidential": 2, "restricted": 3}
         if confidentiality_rank[confidentiality] > confidentiality_rank[duplicate.confidentiality]:
             duplicate.confidentiality = confidentiality
+        duplicate.writing_ai_allowed = bool(duplicate.writing_ai_allowed and writing_consent)
         duplicate.external_ai_allowed = bool(
             duplicate.external_ai_allowed
             and external_ai_allowed
@@ -147,6 +152,7 @@ def store_upload(
         confidentiality=confidentiality,
         parse_status=parse_status,
         external_ai_allowed=external_ai_allowed,
+        writing_ai_allowed=writing_consent,
         expires_at=now + timedelta(hours=TEMP_FILE_RETENTION_HOURS) if temporary else None,
     )
     db.add(record)

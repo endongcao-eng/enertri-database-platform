@@ -132,7 +132,7 @@ class AIService:
         payload = response.json()
         return self._extract_output_text(payload), payload.get("usage", {})
 
-    def generate_text(self, prompt: str, *, user_id: int | None = None, files=None, instructions=None, reasoning_effort="medium") -> str:
+    def generate_text(self, prompt: str, *, user_id: int | None = None, files=None, instructions=None, reasoning_effort="medium", scope=None) -> str:
         if not self.available:
             raise AIUnavailableError("未配置外部 AI 服务")
         if os.getenv("AI_BUDGET_ENABLED", "false").lower() != "true":
@@ -156,7 +156,7 @@ class AIService:
         bound=(Decimal(len((prompt+(instructions or "")).encode())+2048)*input_rate + Decimal(int(os.getenv("AI_MAX_OUTPUT_TOKENS","1024")))*output_rate)
         if bound > usd_micros("AI_REQUEST_RESERVATION_USD", "0.10"):
             raise AIUnavailableError("本次请求最大估算费用超过单次预算")
-        rid=reserve_ai(user_id)
+        rid=reserve_ai(user_id, scope=scope) if scope else reserve_ai(user_id)
         try:
             output, usage=self._unmetered_generate_text(prompt, files=files, instructions=instructions, reasoning_effort=reasoning_effort)
             finish_ai(rid,{"provider_usage":usage,"model":self.model,"input_usd_per_million":str(input_rate),"output_usd_per_million":str(output_rate)})

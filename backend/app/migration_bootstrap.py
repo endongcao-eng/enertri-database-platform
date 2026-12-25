@@ -7,12 +7,13 @@ from typing import Any
 
 from alembic import command
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, text
 
 from .database import DATABASE_URL, engine
 
 BASELINE_REVISION = "v4_0_baseline"
-HEAD_REVISION = "v4_7_hardware_designs"
+HEAD_REVISION = "v4_7_studio"
 
 # V4.2 refuses to infer a baseline from table names alone. These fields are stable V4.0 fingerprints.
 V4_BASELINE_COLUMNS: dict[str, dict[str, str]] = {
@@ -125,6 +126,10 @@ def upgrade_database(revision: str = "head") -> dict[str, str | bool | None | di
     config = alembic_config()
     stamped = False
     structure_report: dict[str, Any] | None = None
+    revisions = ScriptDirectory.from_config(config).walk_revisions()
+    oversized = [r.revision for r in revisions if len(r.revision) > 32]
+    if oversized:
+        raise RuntimeError("迁移编号超过 32 个字符，未执行迁移 " + ", ".join(oversized))
     if tables and "alembic_version" not in tables:
         structure_report = baseline_structure_report()
         if not structure_report["matches"]:

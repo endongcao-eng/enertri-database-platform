@@ -19,6 +19,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 
 from .database import Base
+from . import studio_models  # noqa: F401
 
 USER_ROLES = (
     "learning_user",
@@ -295,6 +296,7 @@ class WorkspaceFile(Base):
     confidentiality = Column(String(20), nullable=False, default="internal", index=True)
     parse_status = Column(String(24), nullable=False, default="pending", index=True)
     external_ai_allowed = Column(Boolean, nullable=False, default=True)
+    writing_ai_allowed = Column(Boolean, nullable=False, default=False, server_default="0")
     duplicate_of_id = Column(Integer, ForeignKey("workspace_files.id", ondelete="SET NULL"))
     expires_at = Column(DateTime(timezone=True), index=True)
     deleted_at = Column(DateTime(timezone=True))

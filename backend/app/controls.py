@@ -57,13 +57,16 @@ def usd_micros(name,default):
     return int((value*1000000).to_integral_value(rounding=ROUND_CEILING))
 
 
-def reserve_ai(user_id):
+def reserve_ai(user_id, *, scope=None):
     day=datetime.now(timezone.utc).date().isoformat();now=int(time.time())
     amount=usd_micros("AI_REQUEST_RESERVATION_USD","0.10")
     with SessionLocal.begin() as db:
         lock_controls(db)
         user=db.get(User,user_id) if user_id is not None else None
-        if not user or not user.is_active or user.must_change_password or not has_permission(user.role,"ai.external"):
+        if not user or not user.is_active or user.must_change_password or not (
+            has_permission(user.role, "ai.external") or (
+                scope == "writing" and user.role == "learning_user" and os.getenv("STUDENT_WRITING_AI_ENABLED") == "true")
+        ):
             raise HTTPException(403,"当前账号不能调用外部 AI")
         for uid,limit_name,default,calls_name,calls_default in [(user_id,"AI_USER_DAILY_USD","1","AI_USER_DAILY_CALLS","20"),(None,"AI_GLOBAL_DAILY_USD","10","AI_GLOBAL_DAILY_CALLS","200")]:
             query=select(func.coalesce(func.sum(AIBudgetReservation.reserved_usd_micros),0),func.count()).where(AIBudgetReservation.day==day)

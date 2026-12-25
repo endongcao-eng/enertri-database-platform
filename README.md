@@ -2,7 +2,9 @@
 
 # EnerTri 科研与焊接智能平台 V4.7
 
-当前数据库目标 revision：`v4_7_hardware_designs`。
+当前数据库目标 revision：`v4_7_studio`。
+
+本次更新增加基于所选文献的写作和模板在线填写。参见 [Railway 升级与试用](deploy/EnerTri_Railway_44.md)。
 
 ## 科研成长执行闭环
 
